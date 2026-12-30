@@ -47,15 +47,11 @@ Ingeniero de software, egresado de la Licenciatura en Informática, con especial
 
 <!-- ============================ SOBRE MÍ ============================ -->
 
-## Fuera del trabajo
+## Sobre mí
 
-```typescript
-const alain = {
-  idiomas: ["Español", "Inglés"],
-  aprendiendo: "Rust",
-  sistemaOperativo: "Manjaro Linux",
-  hobbies: ["Fotografía", "Videojuegos"],
-  nfl: "Bills",
-  datoCurioso: "Me gustan los tacos de pastor",
-};
-```
+- 🗣️ **Idiomas:** español e inglés
+- 🦀 **Aprendiendo:** Rust
+- 🐧 **Sistema operativo:** Manjaro Linux
+- 📷 **Pasatiempos:** fotografía y videojuegos
+- 🏈 **Equipo de la NFL:** Buffalo Bills
+- 🌮 **No pueden faltar:** el café y los tacos de pastor
