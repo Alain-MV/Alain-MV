@@ -4,11 +4,9 @@
 Uso: GITHUB_TOKEN=... python3 scripts/stats.py
 Solo usa la biblioteca estándar. Lo ejecuta .github/workflows/stats.yml.
 """
-import base64
 import json
 import math
 import os
-import textwrap
 import urllib.request
 from html import escape
 
@@ -22,8 +20,7 @@ MESES = "Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic".split()
 CONSULTA = """
 query($login: String!) {
   user(login: $login) {
-    name login bio company location
-    avatarUrl(size: 160)
+    login
     followers { totalCount }
     following { totalCount }
     pullRequests { totalCount }
@@ -55,8 +52,6 @@ ICONOS = {  # Trazos sobre una cuadrícula de 24x24
     "repo": "M5 4h14v16H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6",
     "personas": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18.5 14.5A7 7 0 0 1 22 21",
     "siguiendo": "M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M3 21a7 7 0 0 1 11-5.7M15 19l2.5 2.5L22 17",
-    "empresa": "M5 21V3h14v18M3 21h18M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-5h4v5",
-    "lugar": "M12 21s7-6.5 7-11.5a7 7 0 0 0-14 0C5 14.500 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5",
     "estrella": "M12 3l2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z",
     "commit": "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 12h6M16 12h6",
     "pr": "M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 9v6M18 15V9a3 3 0 0 0-3-3h-3",
@@ -83,11 +78,7 @@ def descargar():
         cuerpo = json.load(r)
     if cuerpo.get("errors"):
         raise SystemExit(f"Error de GraphQL: {cuerpo['errors']}")
-    usuario = cuerpo["data"]["user"]
-    with urllib.request.urlopen(usuario["avatarUrl"], timeout=60) as r:
-        tipo = r.headers.get_content_type()
-        usuario["avatar"] = f"data:{tipo};base64," + base64.b64encode(r.read()).decode()
-    return usuario
+    return cuerpo["data"]["user"]
 
 
 def rachas(dias):
@@ -146,45 +137,28 @@ GRIS = "#9aa4b0"
 AZUL = "#2f81f7"
 
 
-def perfil(u):
-    s = ['<clipPath id="av"><circle cx="105" cy="112" r="64"/></clipPath>',
-         f'<image href="{u["avatar"]}" x="41" y="48" width="128" height="128" clip-path="url(#av)"/>',
-         '<circle cx="105" cy="112" r="64" fill="none" stroke="#30363d" stroke-width="2"/>']
-    lineas = [("t", u["name"] or u["login"], 25, 700, "#fff"), ("t", "@" + u["login"], 16, 400, GRIS)]
-    lineas += [("t", l, 16, 400, GRIS) for l in textwrap.wrap(u["bio"] or "", 28)[:2]]
-    lineas += [(i, v, 16, 500, "#e6edf3") for i, v in (("empresa", u["company"]), ("lugar", u["location"])) if v]
-    y = 112 - (len(lineas) - 1) * 12.5 + 5
-    for tipo, valor, tam, peso, color in lineas:
-        if tipo == "t":
-            s.append(texto(195, y, valor, tam, peso, color))
-        else:
-            s += [icono(tipo, 195, y - 14, 17), texto(220, y, valor, tam, peso, color)]
-        y += 25
-    return s
-
-
 def contadores(u, total, actual, larga):
     s = []
     for x, ic, n, etiqueta in ((95, "repo", u["repositories"]["totalCount"], "Repos"),
                                (235, "personas", u["followers"]["totalCount"], "Seguidores"),
                                (375, "siguiendo", u["following"]["totalCount"], "Siguiendo")):
-        s += [icono(ic, x - 11, 222, 22), texto(x, 274, n, 26, 700, "#fff", "middle"),
-              texto(x, 297, etiqueta, 16, 400, GRIS, "middle")]
+        s += [icono(ic, x - 11, 50, 22), texto(x, 102, n, 26, 700, "#fff", "middle"),
+              texto(x, 125, etiqueta, 16, 400, GRIS, "middle")]
     largo = 2 * math.pi * 33
-    s += [texto(95, 385, total, 32, 700, "#fff", "middle"),
-          texto(235, 383, actual, 28, 700, "#fff", "middle"),
-          texto(375, 385, larga, 32, 700, "#fff", "middle"),
-          f'<circle cx="235" cy="373" r="33" fill="none" stroke="{AZUL}" stroke-width="5" stroke-linecap="round" '
-          f'stroke-dasharray="{largo * .84:.1f} {largo:.1f}" transform="rotate(-61 235 373)"/>',
-          f'<path d="M235 325c1 6 9 9 9 17a9 9 0 0 1-18 0c0-4 2-6 4-8 0 2 1 3 2 3 2-3 1-8 3-12z" fill="{AZUL}"/>',
-          '<path d="M165 350v52M305 350v52" stroke="#3a424c" stroke-width="1.5"/>']
+    s += [texto(95, 245, total, 32, 700, "#fff", "middle"),
+          texto(235, 243, actual, 28, 700, "#fff", "middle"),
+          texto(375, 245, larga, 32, 700, "#fff", "middle"),
+          f'<circle cx="235" cy="233" r="33" fill="none" stroke="{AZUL}" stroke-width="5" stroke-linecap="round" '
+          f'stroke-dasharray="{largo * .84:.1f} {largo:.1f}" transform="rotate(-61 235 233)"/>',
+          f'<path d="M235 185c1 6 9 9 9 17a9 9 0 0 1-18 0c0-4 2-6 4-8 0 2 1 3 2 3 2-3 1-8 3-12z" fill="{AZUL}"/>',
+          '<path d="M165 210v52M305 210v52" stroke="#3a424c" stroke-width="1.5"/>']
     for x, etiqueta in ((95, "Contribuciones"), (235, "Racha actual"), (375, "Racha mayor")):
-        s.append(texto(x, 432, etiqueta, 16, 400, GRIS, "middle"))
+        s.append(texto(x, 292, etiqueta, 16, 400, GRIS, "middle"))
     return s
 
 
 def radar(valores):
-    cx, cy, r = 235, 615, 100
+    cx, cy, r = 235, 550, 140
     tope = math.log1p(max([v for _, v in valores] + [1]))
     punto = lambda i, f: (cx + r * f * math.sin(2 * math.pi * i / 5), cy - r * f * math.cos(2 * math.pi * i / 5))
     poli = lambda fs: " ".join("%.1f,%.1f" % punto(i, f) for i, f in enumerate(fs))
@@ -196,8 +170,8 @@ def radar(valores):
     s.append(f'<polygon points="{poli([math.log1p(v) / tope for _, v in valores])}" '
              f'fill="{AZUL}" fill-opacity=".28" stroke="#79b0ff" stroke-width="2.5" stroke-linejoin="round"/>')
     for (nombre, v), (x, y, ancla) in zip(valores, (
-            (cx, cy - 128, "middle"), (cx + 106, cy - 42, "start"), (cx + 66, cy + 104, "start"),
-            (cx - 66, cy + 104, "end"), (cx - 106, cy - 42, "end"))):
+            (cx, cy - 172, "middle"), (cx + 142, cy - 52, "start"), (cx + 86, cy + 138, "start"),
+            (cx - 86, cy + 138, "end"), (cx - 142, cy - 52, "end"))):
         s += [texto(x, y, nombre, 16, 400, GRIS, ancla), texto(x, y + 20, v, 16, 700, "#fff", ancla)]
     return s
 
@@ -290,7 +264,7 @@ def dibujar(u):
     estrellas = sum(r["stargazerCount"] for r in u["repositories"]["nodes"])
     letra, avance = rango(commits, prs, issues, revisiones, estrellas, u["followers"]["totalCount"])
     partes = (
-        perfil(u) + contadores(u, cal["totalContributions"], actual, larga)
+        contadores(u, cal["totalContributions"], actual, larga)
         + radar([("Commits", commits), ("PRs", prs), ("Issues", issues), ("Revisiones", revisiones),
                  ("Repos", u["repositories"]["totalCount"])])
         + grafica(dias[-31:]) + calendario(cal["weeks"], cal["totalContributions"])
