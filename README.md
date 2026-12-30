@@ -15,8 +15,11 @@ Ingeniero de software, egresado de la Licenciatura en Informática, con especial
 ## Actividad en GitHub
 
 <p align="center">
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=Alain-MV&theme=github_dark" width="49%" alt="Estadísticas de GitHub"/>
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=Alain-MV&theme=github_dark&exclude=makefile" width="49%" alt="Lenguajes más usados por repositorio"/>
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=Alain-MV&theme=tokyonight" width="98.5%" alt="Gráfica de contribuciones del último año"/>
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=Alain-MV&theme=tokyonight&exclude=makefile" width="49%" alt="Lenguajes más usados por commits"/>
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/productive-time?username=Alain-MV&theme=tokyonight&utcOffset=-6" width="49%" alt="Commits por hora del día, hora de Oaxaca"/>
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=Alain-MV&theme=tokyonight&exclude=makefile" width="49%" alt="Lenguajes más usados por repositorio"/>
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=Alain-MV&theme=tokyonight" width="49%" alt="Totales de commits, pull requests e issues"/>
 </p>
 
 <!-- ============================ TECNOLOGÍAS ============================ -->
